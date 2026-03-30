@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAANG Prep — Aki's Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0e10;
+  --bg2: #141618;
+  --bg3: #1a1c20;
+  --bg4: #20232a;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --text: #e4e5e9;
+  --muted: #72747e;
+  --muted2: #44464f;
+  --accent: #4b8cf5;
+  --accent-dim: rgba(75,140,245,0.12);
+  --accent-glow: rgba(75,140,245,0.25);
+  --green: #4ab87a;
+  --green-dim: rgba(74,184,122,0.12);
+  --amber: #e09a1a;
+  --amber-dim: rgba(224,154,26,0.11);
+  --coral: #e05a42;
+  --coral-dim: rgba(224,90,66,0.11);
+  --purple: #9b6af0;
+  --purple-dim: rgba(155,106,240,0.11);
+  --teal: #2ab4a0;
+  --teal-dim: rgba(42,180,160,0.11);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;font-size:14px;}
+.shell{display:flex;min-height:100vh;}
+
+/* Sidebar */
+.sidebar{width:252px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--muted2) transparent;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:2px;}
+.logo-wrap{padding:1.4rem 1.25rem 1rem;border-bottom:1px solid var(--border);}
+.logo-eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:4px;}
+.logo-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text);line-height:1.2;}
+.logo-sub{font-size:11.5px;color:var(--muted);margin-top:3px;}
+
+/* Sync indicator */
+.sync-bar{display:flex;align-items:center;gap:7px;padding:.55rem 1.25rem;border-bottom:1px solid var(--border);font-size:11px;}
+.sync-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;transition:background .3s;}
+.sync-dot.synced{background:var(--green);}
+.sync-dot.syncing{background:var(--amber);animation:pulse 1s infinite;}
+.sync-dot.offline{background:var(--coral);}
+.sync-dot.loading{background:var(--muted2);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-label{color:var(--muted);}
+
+.nav-section-label{padding:1rem 1.25rem 0.3rem;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted2);font-weight:500;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 1.25rem;cursor:pointer;font-size:12.5px;color:var(--muted);transition:color .15s,background .15s;position:relative;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--bg3);color:var(--text);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:2px;border-radius:0 2px 2px 0;background:var(--accent);}
+.nav-pip{width:7px;height:7px;border-radius:50%;border:1.5px solid;flex-shrink:0;opacity:.55;}
+.nav-item.active .nav-pip,.nav-item:hover .nav-pip{opacity:1;}
+.nav-pct{margin-left:auto;font-family:'DM Mono',monospace;font-size:10.5px;opacity:.45;}
+.nav-item.active .nav-pct{opacity:.7;}
+.sidebar-bottom{margin:auto 0 0;padding:1rem 1.25rem;}
+.overall-block{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;}
+.ov-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.ov-label{font-size:11px;color:var(--muted);}
+.ov-val{font-family:'DM Mono',monospace;font-size:12px;color:var(--text);}
+.master-bar-bg{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:8px;}
+.master-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease;}
+.eta-line{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;}
+
+/* Main */
+.main{flex:1;padding:2.5rem 2.75rem;overflow-x:hidden;max-width:900px;}
+.page-header{margin-bottom:2rem;}
+.page-eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);line-height:1.2;}
+.page-sub{font-size:13px;color:var(--muted);margin-top:.4rem;max-width:580px;line-height:1.65;}
+
+/* Stats bar */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:2rem;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;}
+.stat-num{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--text);line-height:1;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* Tabs */
+.tab-bar{display:flex;gap:2px;margin-bottom:1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;}
+.tab-btn{font-size:12.5px;padding:7px 18px;border-radius:7px;cursor:pointer;color:var(--muted);border:none;background:transparent;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.tab-btn.active{background:var(--bg4);color:var(--text);}
+.tab-btn:hover:not(.active){color:var(--text);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* Phase cards */
+.phase{background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden;transition:border-color .2s;}
+.phase:hover{border-color:var(--border2);}
+.phase.active-phase{border-color:var(--accent-glow);}
+.phase-header{display:flex;align-items:center;gap:12px;padding:1.1rem 1.25rem;cursor:pointer;background:transparent;transition:background .15s;user-select:none;}
+.phase-header:hover{background:var(--bg3);}
+.phase-badge{font-size:10px;font-weight:500;letter-spacing:.06em;padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.ph-info{background:var(--accent-dim);color:var(--accent);}
+.ph-green{background:var(--green-dim);color:var(--green);}
+.ph-amber{background:var(--amber-dim);color:var(--amber);}
+.ph-coral{background:var(--coral-dim);color:var(--coral);}
+.ph-purple{background:var(--purple-dim);color:var(--purple);}
+.ph-teal{background:var(--teal-dim);color:var(--teal);}
+.phase-title{font-family:'Syne',sans-serif;font-size:14.5px;font-weight:700;color:var(--text);flex:1;}
+.phase-meta{font-size:11.5px;color:var(--muted);white-space:nowrap;}
+.phase-chevron{color:var(--muted2);font-size:11px;margin-left:6px;transition:transform .2s;}
+.phase-chevron.open{transform:rotate(180deg);}
+.phase-progress-bar{height:2px;background:var(--bg4);}
+.phase-progress-fill{height:100%;transition:width .4s ease;}
+.phase-body{display:none;padding:1.25rem;}
+.phase-body.open{display:block;}
+.phase-tip{font-size:12.5px;color:var(--muted);line-height:1.65;border-left:2px solid var(--border2);padding-left:.85rem;margin-bottom:1.25rem;font-style:italic;}
+
+/* Topic grid */
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem;}
+.topic-card{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:.75rem .9rem;transition:border-color .15s;display:flex;align-items:flex-start;gap:10px;}
+.topic-card:hover{border-color:var(--border2);}
+.topic-card.done{opacity:.55;}
+.topic-card.done .topic-name{text-decoration:line-through;}
+.topic-check{width:18px;height:18px;border-radius:5px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;margin-top:1px;background:transparent;transition:all .15s;color:var(--muted2);cursor:pointer;}
+.topic-card.done .topic-check{background:var(--green-dim);border-color:var(--green);color:var(--green);}
+.topic-body{flex:1;min-width:0;}
+.topic-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.3;cursor:pointer;}
+.topic-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.topic-expand-btn{font-size:10.5px;color:var(--muted2);margin-top:6px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;background:none;border:none;padding:0;font-family:'DM Sans',sans-serif;transition:color .15s;}
+.topic-expand-btn:hover{color:var(--accent);}
+.topic-resources{display:none;margin-top:.65rem;background:var(--bg4);border-radius:7px;padding:.75rem .9rem;}
+.topic-resources.open{display:block;}
+.tr-section{margin-bottom:.65rem;}
+.tr-section:last-child{margin-bottom:0;}
+.tr-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:5px;font-weight:500;}
+.tr-list{list-style:none;}
+.tr-list li{font-size:12px;color:var(--muted);line-height:1.7;padding-left:.9rem;position:relative;}
+.tr-list li::before{content:'→';position:absolute;left:0;color:var(--muted2);}
+.tr-list a{color:var(--accent);text-decoration:none;}
+.tr-list a:hover{text-decoration:underline;}
+.phase-resources{margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem;}
+.pr-label{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted2);margin-bottom:.6rem;font-weight:500;}
+.resource-pills{display:flex;flex-wrap:wrap;gap:6px;}
+.rpill{font-size:11.5px;padding:4px 11px;border-radius:20px;border:1px solid var(--border2);color:var(--muted);background:var(--bg3);text-decoration:none;transition:border-color .15s,color .15s;}
+.rpill:hover{border-color:var(--accent);color:var(--accent);}
+
+/* Schedule */
+.schedule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1rem;}
+.sched-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;}
+.sched-time{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:.3rem;}
+.sched-title{font-size:12.5px;font-weight:500;color:var(--text);margin-bottom:.35rem;}
+.sched-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* Notes */
+.notes-area{width:100%;min-height:140px;resize:vertical;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:.85rem 1rem;line-height:1.65;outline:none;transition:border-color .15s;}
+.notes-area:focus{border-color:var(--border2);}
+.notes-area::placeholder{color:var(--muted2);}
+.save-btn{font-size:12px;padding:6px 16px;border-radius:7px;background:var(--accent-dim);border:1px solid var(--accent-glow);color:var(--accent);cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s;}
+.save-btn:hover{background:var(--accent-glow);}
+.save-status{font-size:11.5px;color:var(--green);}
+.reset-btn{font-size:11.5px;padding:5px 13px;border-radius:7px;border:1px solid var(--border2);color:var(--muted2);background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .15s,color .15s;}
+.reset-btn:hover{border-color:var(--coral);color:var(--coral);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-eyebrow">Interview Prep</div>
+    <div class="logo-title">FAANG Tracker</div>
+    <div class="logo-sub">Aki · 4–5 hrs/day · ~3–4 months</div>
+  </div>
+  <div class="sync-bar">
+    <div class="sync-dot loading" id="sync-dot"></div>
+    <span class="sync-label" id="sync-label">Connecting…</span>
+  </div>
+  <div class="nav-section-label">Phases</div>
+  <div id="nav-links"></div>
+  <div class="sidebar-bottom">
+    <div class="overall-block">
+      <div class="ov-row"><span class="ov-label">Overall progress</span><span class="ov-val" id="ov-pct">0%</span></div>
+      <div class="ov-row"><span class="ov-label">Topics done</span><span class="ov-val"><span id="ov-done">0</span> / <span id="ov-total">0</span></span></div>
+      <div class="master-bar-bg"><div class="master-bar-fill" id="master-bar" style="width:0%"></div></div>
+      <div class="eta-line" id="eta-line">Start checking topics to track your pace.</div>
+    </div>
+    <div style="margin-top:.75rem;display:flex;justify-content:flex-end;">
+      <button class="reset-btn" onclick="resetAll()">Reset all progress</button>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div class="page-eyebrow">Your personalised roadmap</div>
+    <div class="page-title">0 → FAANG SWE Ready</div>
+    <div class="page-sub">Built around your CS background, 4–5 hrs/day, and the exact weak spots from the interview experience you shared. Syncs across all your devices in real time via Firebase.</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="st-done">0</div><div class="stat-label">Topics completed</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-pct">0%</div><div class="stat-label">Overall done</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-phases">0</div><div class="stat-label">Phases started</div></div>
+    <div class="stat-card"><div class="stat-num" id="st-eta">~3–4 mo</div><div class="stat-label">Est. remaining</div></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('roadmap',this)">Roadmap</button>
+    <button class="tab-btn" onclick="showTab('schedule',this)">Daily Schedule</button>
+    <button class="tab-btn" onclick="showTab('notes',this)">Notes</button>
+  </div>
+
+  <div class="tab-content active" id="tab-roadmap">
+    <div id="phases-container"></div>
+  </div>
+
+  <div class="tab-content" id="tab-schedule">
+    <div class="page-eyebrow" style="margin-bottom:.5rem">Daily blueprint</div>
+    <div class="page-title" style="font-size:20px;margin-bottom:.5rem">4–5 hours, structured</div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.7;max-width:580px;margin-bottom:1.5rem;">Spaced practice in the morning, new concepts in the afternoon, review to close. Never grind more than 90 min without a real break.</p>
+    <div class="schedule-grid">
+      <div class="sched-card"><div class="sched-time">Block 1 · 60–75 min</div><div class="sched-title">Spaced repetition warm-up</div><div class="sched-desc">Re-solve 2–3 problems from the past week without hints. Timer on. Builds pattern fluency under pressure.</div></div>
+      <div class="sched-card"><div class="sched-time">Block 2 · 90–120 min</div><div class="sched-title">New topic deep-dive</div><div class="sched-desc">Best video for today's topic → understand the pattern → immediately solve 3–5 problems applying it. Why matters more than how.</div></div>
+      <div class="sched-card"><div class="sched-time">Break · 30–45 min</div><div class="sched-title">Full disconnect</div><div class="sched-desc">Walk, eat, no screen. Your brain consolidates patterns during rest. Skipping this tanks retention.</div></div>
+      <div class="sched-card"><div class="sched-time">Block 3 · 60–90 min</div><div class="sched-title">Timed problem set</div><div class="sched-desc">2–3 new problems. 25 min timer each. No looking up. If stuck at 20 min, write what you know, then look. Interview simulation.</div></div>
+      <div class="sched-card"><div class="sched-time">Block 4 · 45–60 min</div><div class="sched-title">System design or behavioral</div><div class="sched-desc">Mon/Wed/Fri = system design. Tue/Thu = STAR story writing. Weekend = full mock interview or problem sprint.</div></div>
+      <div class="sched-card"><div class="sched-time">Block 5 · 20–30 min</div><div class="sched-title">Daily review & log</div><div class="sched-desc">Write 3 sentences: what clicked, what didn't, what to revisit. Update this tracker. Consistency is the whole game.</div></div>
+    </div>
+    <div style="margin-top:1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;">
+      <div style="font-size:12.5px;font-weight:500;color:var(--text);margin-bottom:.5rem;">Weekly milestone targets (4–5 hrs/day pace)</div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.9;">
+        Week 1–2: Arrays, hashmaps, two pointers — 40 problems<br>
+        Week 3–4: Stacks, binary search, prefix sums — 40 problems<br>
+        Week 5–7: Trees (30+ problems here alone), linked lists<br>
+        Week 8–10: Graphs, heaps, backtracking — 50+ problems<br>
+        Week 11–13: DP 1D then 2D — 50+ problems<br>
+        Week 14–15: System design patterns + first mock interviews<br>
+        Week 16+: Full mocks 3×/week, targeted weak-spot drills
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-notes">
+    <div class="page-eyebrow" style="margin-bottom:.5rem">Synced to Firebase</div>
+    <div class="page-title" style="font-size:20px;margin-bottom:.75rem">Your notes</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.65;">Patterns that clicked, problems to revisit, interview insights. Syncs across all your devices.</p>
+    <textarea class="notes-area" id="notes-area" placeholder="e.g. Tree recursion: always think base case first (null node → return 0 or null), then decide what to return UP the call stack..."></textarea>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+      <button class="save-btn" onclick="saveNotes()">Save notes</button>
+      <span class="save-status" id="save-status"></span>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- Firebase v9 compat (works as plain script tags, no bundler needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// ── Firebase init ──────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyC4oRCb5GeObJ5nffzyoWcf0liChOFbN-Y",
+  authDomain: "faang-tracker-74225.firebaseapp.com",
+  projectId: "faang-tracker-74225",
+  storageBucket: "faang-tracker-74225.firebasestorage.app",
+  messagingSenderId: "905243615745",
+  appId: "1:905243615745:web:b522fd950eff594cfb5600"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const DOC = db.collection('tracker').doc('aki');
+const NOTES_DOC = db.collection('tracker').doc('aki_notes');
+
+// ── Sync status UI ─────────────────────────────────────────────
+function setSyncStatus(state, label) {
+  const dot = document.getElementById('sync-dot');
+  const lbl = document.getElementById('sync-label');
+  dot.className = 'sync-dot ' + state;
+  lbl.textContent = label;
+}
+
+// ── Data ───────────────────────────────────────────────────────
+const PHASES = [
+  {
+    id:'p1',label:'Phase 1',title:'Foundations',weeks:'4–6 wk',color:'ph-info',pipColor:'#4b8cf5',barColor:'#4b8cf5',
+    tip:"Your CS background means you're not learning these from scratch — you're activating them. Focus on recognising which pattern a problem calls for. Do every problem twice: once to solve, once 48 hours later from memory without hints.",
+    resources:['NeetCode 150 (start here)','LeetCode Easy filter','AlgoMonster pattern map','CS Dojo — YouTube (free)'],
+    resourceLinks:['https://neetcode.io/roadmap','https://leetcode.com/problemset/?difficulty=EASY','https://algo.monster/problems/stats','https://www.youtube.com/@csdojo'],
+    topics:[
+      {id:'t01',name:'Arrays & strings',sub:'Two pointers, sliding window, in-place ops',
+       learn:['NeetCode: Arrays & Two Pointers playlist','LeetCode Explore: Array 101 (free)','Visualgo: array animations'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/2','https://leetcode.com/explore/learn/card/array-and-string/','https://visualgo.net/en'],
+       practice:['Two Sum','Best Time to Buy/Sell Stock','Longest Substring Without Repeating Chars','Container With Most Water','Product of Array Except Self'],
+       practiceLinks:['https://leetcode.com/problems/two-sum/','https://leetcode.com/problems/best-time-to-buy-and-sell-stock/','https://leetcode.com/problems/longest-substring-without-repeating-characters/','https://leetcode.com/problems/container-with-most-water/','https://leetcode.com/problems/product-of-array-except-self/']},
+      {id:'t02',name:'Hash maps & sets',sub:'Frequency counts, anagram detection, O(1) lookup',
+       learn:['NeetCode: Hashing video','LeetCode Explore: Hash Table (free)','Back To Back SWE: Hash maps'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/5','https://leetcode.com/explore/learn/card/hash-table/','https://www.youtube.com/@BackToBackSWE'],
+       practice:['Valid Anagram','Group Anagrams','Top K Frequent Elements','Longest Consecutive Sequence'],
+       practiceLinks:['https://leetcode.com/problems/valid-anagram/','https://leetcode.com/problems/group-anagrams/','https://leetcode.com/problems/top-k-frequent-elements/','https://leetcode.com/problems/longest-consecutive-sequence/']},
+      {id:'t03',name:'Binary search',sub:'On sorted arrays, on answer space, rotated arrays',
+       learn:['NeetCode: Binary Search playlist','LeetCode Explore: Binary Search (free)','Topcoder: Binary Search tutorial'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/8','https://leetcode.com/explore/learn/card/binary-search/','https://www.topcoder.com/community/competitive-programming/tutorials/binary-search/'],
+       practice:['Binary Search (basic)','Search in Rotated Sorted Array','Find Minimum in Rotated Array','Koko Eating Bananas','Time Based Key-Value Store'],
+       practiceLinks:['https://leetcode.com/problems/binary-search/','https://leetcode.com/problems/search-in-rotated-sorted-array/','https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/','https://leetcode.com/problems/koko-eating-bananas/','https://leetcode.com/problems/time-based-key-value-store/']},
+      {id:'t04',name:'Prefix sums',sub:'⭐ Exact Google Round 2 pattern — subarray sums, range queries',
+       learn:['NeetCode: Prefix Sums video','USACO Guide: Prefix Sums (free)','LeetCode Explore card'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/4','https://usaco.guide/silver/prefix-sums','https://leetcode.com/explore/'],
+       practice:['Range Sum Query - Immutable','Subarray Sum Equals K','Product of Array Except Self','Find Pivot Index','Contiguous Array'],
+       practiceLinks:['https://leetcode.com/problems/range-sum-query-immutable/','https://leetcode.com/problems/subarray-sum-equals-k/','https://leetcode.com/problems/product-of-array-except-self/','https://leetcode.com/problems/find-pivot-index/','https://leetcode.com/problems/contiguous-array/']},
+      {id:'t05',name:'Stacks',sub:'Monotonic stack, bracket matching, next greater element',
+       learn:['NeetCode: Stack playlist','Back To Back SWE: Monotonic Stack','LeetCode Explore: Queue & Stack'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/10','https://www.youtube.com/@BackToBackSWE','https://leetcode.com/explore/learn/card/queue-stack/'],
+       practice:['Valid Parentheses','Min Stack','Daily Temperatures','Largest Rectangle in Histogram','Car Fleet'],
+       practiceLinks:['https://leetcode.com/problems/valid-parentheses/','https://leetcode.com/problems/min-stack/','https://leetcode.com/problems/daily-temperatures/','https://leetcode.com/problems/largest-rectangle-in-histogram/','https://leetcode.com/problems/car-fleet/']},
+      {id:'t06',name:'Sorting intuition',sub:'Merge sort, quicksort, Dutch flag, when to use which',
+       learn:['Visualgo: Sorting animations (best visual)','CS Dojo: Sorting algorithms','NeetCode: Sorting context'],
+       learnLinks:['https://visualgo.net/en/sorting','https://www.youtube.com/@csdojo','https://neetcode.io'],
+       practice:['Sort Colors (Dutch flag)','Merge Intervals','Merge Sorted Array','Largest Number','Find the Duplicate Number'],
+       practiceLinks:['https://leetcode.com/problems/sort-colors/','https://leetcode.com/problems/merge-intervals/','https://leetcode.com/problems/merge-sorted-array/','https://leetcode.com/problems/largest-number/','https://leetcode.com/problems/find-the-duplicate-number/']},
+    ]
+  },
+  {
+    id:'p2',label:'Phase 2',title:'Core patterns',weeks:'5–7 wk',color:'ph-green',pipColor:'#4ab87a',barColor:'#4ab87a',
+    tip:"⚠ Trees are where the interview you shared broke down — and where most candidates underinvest. Do 30+ tree problems back-to-back before moving on. The recursive structure clicks only through volume. For graphs, master BFS vs DFS decision-making first.",
+    resources:['NeetCode 150 (Trees + Graphs)','Back To Back SWE — Tree DFS patterns','William Fiset — Graph Theory (YouTube, free)','LeetCode Medium filter'],
+    resourceLinks:['https://neetcode.io/roadmap','https://www.youtube.com/@BackToBackSWE','https://www.youtube.com/@WilliamFiset-videos','https://leetcode.com/problemset/?difficulty=MEDIUM'],
+    topics:[
+      {id:'t07',name:'Binary trees — traversal',sub:'Pre/in/post-order, BFS level-order, iterative vs recursive',
+       learn:['NeetCode: Trees playlist','LeetCode Explore: Binary Tree (free)','Back To Back SWE: Tree traversal'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/14','https://leetcode.com/explore/learn/card/data-structure-tree/','https://www.youtube.com/@BackToBackSWE'],
+       practice:['Invert Binary Tree','Maximum Depth of Binary Tree','Same Tree','Binary Tree Level Order Traversal','Symmetric Tree'],
+       practiceLinks:['https://leetcode.com/problems/invert-binary-tree/','https://leetcode.com/problems/maximum-depth-of-binary-tree/','https://leetcode.com/problems/same-tree/','https://leetcode.com/problems/binary-tree-level-order-traversal/','https://leetcode.com/problems/symmetric-tree/']},
+      {id:'t08',name:'Tree recursion & path sums',sub:'⭐ Exact Google Round 3 failure — root-to-leaf paths, weighted sums',
+       learn:['NeetCode: Binary Tree path problems','Back To Back SWE: DFS on trees (must watch)','LeetCode editorial: Path Sum II'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/15','https://www.youtube.com/@BackToBackSWE','https://leetcode.com/problems/path-sum-ii/editorial/'],
+       practice:['Path Sum I','Path Sum II','Sum Root to Leaf Numbers ⭐','Binary Tree Maximum Path Sum','Diameter of Binary Tree','Count Good Nodes'],
+       practiceLinks:['https://leetcode.com/problems/path-sum/','https://leetcode.com/problems/path-sum-ii/','https://leetcode.com/problems/sum-root-to-leaf-numbers/','https://leetcode.com/problems/binary-tree-maximum-path-sum/','https://leetcode.com/problems/diameter-of-binary-tree/','https://leetcode.com/problems/count-good-nodes-in-binary-tree/']},
+      {id:'t09',name:'BST operations',sub:'Insert, delete, validate, kth smallest, successor',
+       learn:['NeetCode: BST playlist','LeetCode Explore: BST (free)','Visualgo: BST animations'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/16','https://leetcode.com/explore/learn/card/introduction-to-data-structure-binary-search-tree/','https://visualgo.net/en/bst'],
+       practice:['Validate BST','Kth Smallest in BST','Lowest Common Ancestor of BST','Insert into BST','Delete Node in BST'],
+       practiceLinks:['https://leetcode.com/problems/validate-binary-search-tree/','https://leetcode.com/problems/kth-smallest-element-in-a-bst/','https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/','https://leetcode.com/problems/insert-into-a-binary-search-tree/','https://leetcode.com/problems/delete-node-in-a-bst/']},
+      {id:'t10',name:'Graphs — BFS & DFS',sub:'Adjacency list, visited tracking, connected components, grid graphs',
+       learn:['William Fiset: Graph Theory playlist (best free resource)','NeetCode: Graphs section','LeetCode Explore: Graph (free)'],
+       learnLinks:['https://www.youtube.com/@WilliamFiset-videos','https://neetcode.io/courses/advanced-algorithms/14','https://leetcode.com/explore/learn/card/graph/'],
+       practice:['Number of Islands','Clone Graph','Max Area of Island','Pacific Atlantic Water Flow','Rotting Oranges'],
+       practiceLinks:['https://leetcode.com/problems/number-of-islands/','https://leetcode.com/problems/clone-graph/','https://leetcode.com/problems/max-area-of-island/','https://leetcode.com/problems/pacific-atlantic-water-flow/','https://leetcode.com/problems/rotting-oranges/']},
+      {id:'t11',name:'Heaps & priority queues',sub:'⭐ Google Round 3 pattern — Top-K, scheduling, k-way merge',
+       learn:['NeetCode: Heap / Priority Queue','LeetCode Explore: Heap (free)','Back To Back SWE: Heap explained'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/20','https://leetcode.com/explore/learn/card/heap/','https://www.youtube.com/@BackToBackSWE'],
+       practice:['Kth Largest Element in Array','Task Scheduler ⭐','Find Median from Data Stream','Meeting Rooms II','K Closest Points to Origin'],
+       practiceLinks:['https://leetcode.com/problems/kth-largest-element-in-an-array/','https://leetcode.com/problems/task-scheduler/','https://leetcode.com/problems/find-median-from-data-stream/','https://leetcode.com/problems/meeting-rooms-ii/','https://leetcode.com/problems/k-closest-points-to-origin/']},
+      {id:'t12',name:'Linked lists',sub:'Fast/slow pointers, reversal, cycle detection, merge',
+       learn:['NeetCode: Linked List playlist','LeetCode Explore: Linked List (free)','Visualgo: Linked List animations'],
+       learnLinks:['https://neetcode.io/courses/dsa-for-beginners/12','https://leetcode.com/explore/learn/card/linked-list/','https://visualgo.net/en/list'],
+       practice:['Reverse Linked List','Detect Cycle','Merge Two Sorted Lists','Reorder List','Find Duplicate (Floyd\'s)'],
+       practiceLinks:['https://leetcode.com/problems/reverse-linked-list/','https://leetcode.com/problems/linked-list-cycle/','https://leetcode.com/problems/merge-two-sorted-lists/','https://leetcode.com/problems/reorder-list/','https://leetcode.com/problems/find-the-duplicate-number/']},
+    ]
+  },
+  {
+    id:'p3',label:'Phase 3',title:'Hard patterns',weeks:'5–8 wk',color:'ph-amber',pipColor:'#e09a1a',barColor:'#e09a1a',
+    tip:"DP is ~30% of hard FAANG questions. Start with 1D (house robber, coin change, climbing stairs), then 2D. The pick/not-pick pattern from the screening round you read is the gateway to all knapsack variants. For backtracking: draw the decision tree on paper first, always.",
+    resources:['NeetCode: DP playlist (best structured DP resource)','Errichto — DP for beginners (YouTube, free)','Algomonster — DP patterns','LeetCode Medium → Hard'],
+    resourceLinks:['https://neetcode.io/courses/advanced-algorithms/6','https://www.youtube.com/@Errichto','https://algo.monster/problems/dynamic_programming_intro','https://leetcode.com/problemset/?difficulty=HARD'],
+    topics:[
+      {id:'t13',name:'1D dynamic programming',sub:'⭐ Pick/not-pick (Google screening pattern), memoisation, tabulation',
+       learn:['NeetCode: 1D DP videos (watch all)','Errichto: DP for beginners Part 1 & 2 (free)','LeetCode: Climbing Stairs editorial'],
+       learnLinks:['https://neetcode.io/courses/advanced-algorithms/6','https://www.youtube.com/@Errichto','https://leetcode.com/problems/climbing-stairs/editorial/'],
+       practice:['Climbing Stairs','House Robber I','House Robber II','Longest Increasing Subsequence','Coin Change','Word Break'],
+       practiceLinks:['https://leetcode.com/problems/climbing-stairs/','https://leetcode.com/problems/house-robber/','https://leetcode.com/problems/house-robber-ii/','https://leetcode.com/problems/longest-increasing-subsequence/','https://leetcode.com/problems/coin-change/','https://leetcode.com/problems/word-break/']},
+      {id:'t14',name:'2D dynamic programming',sub:'Grid paths, edit distance, knapsack 0/1, palindromes',
+       learn:['NeetCode: 2D DP playlist','Errichto: LCS / Edit Distance walkthrough','Algomonster: 2D DP patterns'],
+       learnLinks:['https://neetcode.io/courses/advanced-algorithms/8','https://www.youtube.com/@Errichto','https://algo.monster/problems/dynamic_programming_intro'],
+       practice:['Unique Paths','Minimum Path Sum','Longest Common Subsequence','Edit Distance','Coin Change II','Longest Palindromic Subsequence'],
+       practiceLinks:['https://leetcode.com/problems/unique-paths/','https://leetcode.com/problems/minimum-path-sum/','https://leetcode.com/problems/longest-common-subsequence/','https://leetcode.com/problems/edit-distance/','https://leetcode.com/problems/coin-change-ii/','https://leetcode.com/problems/longest-palindromic-subsequence/']},
+      {id:'t15',name:'Backtracking',sub:'Permutations, combinations, subsets, constraint satisfaction',
+       learn:['NeetCode: Backtracking playlist','Back To Back SWE: Subsets / Permutations','LeetCode editorial: Combination Sum'],
+       learnLinks:['https://neetcode.io/courses/advanced-algorithms/2','https://www.youtube.com/@BackToBackSWE','https://leetcode.com/problems/combination-sum/editorial/'],
+       practice:['Subsets I','Subsets II (with duplicates)','Combination Sum','Permutations','Letter Combinations of Phone Number','Word Search'],
+       practiceLinks:['https://leetcode.com/problems/subsets/','https://leetcode.com/problems/subsets-ii/','https://leetcode.com/problems/combination-sum/','https://leetcode.com/problems/permutations/','https://leetcode.com/problems/letter-combinations-of-a-phone-number/','https://leetcode.com/problems/word-search/']},
+      {id:'t16',name:'Tries (prefix trees)',sub:'Autocomplete, word search, prefix matching, design problems',
+       learn:['NeetCode: Tries — implementation walkthrough','LeetCode Explore: Trie (free)','Visualgo: Trie animations'],
+       learnLinks:['https://neetcode.io/courses/advanced-algorithms/13','https://leetcode.com/explore/learn/card/trie/','https://visualgo.net/en'],
+       practice:['Implement Trie (do this first)','Design Add and Search Words','Word Search II','Replace Words','Implement Magic Dictionary'],
+       practiceLinks:['https://leetcode.com/problems/implement-trie-prefix-tree/','https://leetcode.com/problems/design-add-and-search-words-data-structure/','https://leetcode.com/problems/word-search-ii/','https://leetcode.com/problems/replace-words/','https://leetcode.com/problems/implement-magic-dictionary/']},
+      {id:'t17',name:'Advanced graphs',sub:'Dijkstra, union-find, topological sort, Bellman-Ford',
+       learn:['William Fiset: Dijkstra & Union Find (free, gold standard)','NeetCode: Advanced Graphs','CP-Algorithms: Graph reference'],
+       learnLinks:['https://www.youtube.com/@WilliamFiset-videos','https://neetcode.io/courses/advanced-algorithms/14','https://cp-algorithms.com/graph/'],
+       practice:['Course Schedule I','Course Schedule II (topological sort)','Network Delay Time (Dijkstra)','Number of Connected Components','Redundant Connection','Min Cost to Connect All Points'],
+       practiceLinks:['https://leetcode.com/problems/course-schedule/','https://leetcode.com/problems/course-schedule-ii/','https://leetcode.com/problems/network-delay-time/','https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/','https://leetcode.com/problems/redundant-connection/','https://leetcode.com/problems/min-cost-to-connect-all-points/']},
+      {id:'t18',name:'Intervals',sub:'Merge, overlap detection, meeting rooms, sweep line',
+       learn:['NeetCode: Intervals playlist','Algomonster: Interval patterns','Back To Back SWE: Meeting Rooms'],
+       learnLinks:['https://neetcode.io/courses/advanced-algorithms/17','https://algo.monster/problems/interval_overview','https://www.youtube.com/@BackToBackSWE'],
+       practice:['Merge Intervals','Insert Interval','Non-overlapping Intervals','Meeting Rooms I','Meeting Rooms II','Min Arrows to Burst Balloons'],
+       practiceLinks:['https://leetcode.com/problems/merge-intervals/','https://leetcode.com/problems/insert-interval/','https://leetcode.com/problems/non-overlapping-intervals/','https://leetcode.com/problems/meeting-rooms/','https://leetcode.com/problems/meeting-rooms-ii/','https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/']},
+    ]
+  },
+  {
+    id:'p4',label:'Phase 4',title:'System design',weeks:'3–5 wk',color:'ph-coral',pipColor:'#e05a42',barColor:'#e05a42',
+    tip:"Your teacher instinct is a genuine edge here. Great system design interviews are about explaining decisions clearly while you design — exactly what you do in class. Learn the patterns, then narrate them out loud while drawing.",
+    resources:['System Design Primer — GitHub (free)','ByteByteGo — Alex Xu (YouTube + book)','Grokking the System Design Interview','Google SRE Book (free online)'],
+    resourceLinks:['https://github.com/donnemartin/system-design-primer','https://www.youtube.com/@ByteByteGo','https://www.designgurus.io/course/grokking-the-system-design-interview','https://sre.google/sre-book/table-of-contents/'],
+    topics:[
+      {id:'t19',name:'Scalability basics',sub:'Load balancing, horizontal vs vertical scaling, stateless design',
+       learn:['System Design Primer: Scalability (free)','ByteByteGo: Scale from Zero to Millions','Hussein Nasser: Backend Engineering (YouTube)'],
+       learnLinks:['https://github.com/donnemartin/system-design-primer','https://bytebytego.com','https://www.youtube.com/@hnasr'],
+       practice:['Draw & explain a 3-tier web architecture','Design a rate limiter','Explain CAP theorem with a concrete example','L4 vs L7 load balancing — trade-offs'],
+       practiceLinks:['https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer']},
+      {id:'t20',name:'Databases',sub:'SQL vs NoSQL, sharding, replication, indexing, ACID',
+       learn:['CMU 15-445: Database Systems (free, rigorous)','ByteByteGo: Database fundamentals series','System Design Primer: Database section'],
+       learnLinks:['https://15445.courses.cs.cmu.edu/fall2023/','https://bytebytego.com','https://github.com/donnemartin/system-design-primer'],
+       practice:['Design Twitter DB schema from scratch','Cassandra vs PostgreSQL — when to use which','Eventual vs strong consistency — concrete example','Design a leaderboard for 10M users'],
+       practiceLinks:['https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer']},
+      {id:'t21',name:'Caching',sub:'Redis, CDN, cache invalidation, eviction policies (LRU, LFU)',
+       learn:['ByteByteGo: Caching strategies','System Design Primer: Cache section','LeetCode 146 — LRU Cache (implement it)'],
+       learnLinks:['https://bytebytego.com','https://github.com/donnemartin/system-design-primer','https://leetcode.com/problems/lru-cache/'],
+       practice:['LRU Cache (LC 146 — implement)','Design a news feed with caching','Write-through vs write-back vs write-around','When does caching hurt? List 3 scenarios.'],
+       practiceLinks:['https://leetcode.com/problems/lru-cache/','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer']},
+      {id:'t22',name:'Classic system designs',sub:'URL shortener, Twitter feed, Google Drive, WhatsApp, YouTube',
+       learn:['Grokking SD Interview — all chapters','ByteByteGo YouTube — free design episodes','Alex Xu: System Design Interview Vol 1 (book)'],
+       learnLinks:['https://www.designgurus.io/course/grokking-the-system-design-interview','https://www.youtube.com/@ByteByteGo','https://www.amazon.com/System-Design-Interview-insiders-Second/dp/B08CMF2CQF'],
+       practice:['Design TinyURL end-to-end (30 min timed)','Design Twitter/Instagram feed','Design Google Drive / Dropbox','Design a notification system','Design WhatsApp real-time chat'],
+       practiceLinks:['https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer']},
+      {id:'t23',name:'APIs & communication',sub:'REST, gRPC, WebSockets, message queues (Kafka, RabbitMQ)',
+       learn:['ByteByteGo: API Design patterns','Hussein Nasser: gRPC vs REST vs GraphQL','System Design Primer: Async messaging'],
+       learnLinks:['https://bytebytego.com','https://www.youtube.com/@hnasr','https://github.com/donnemartin/system-design-primer'],
+       practice:['Design a real-time chat API — which protocol and why?','Polling vs WebSockets vs SSE — trade-offs','Kafka vs RabbitMQ — when to use which?','Design a webhook delivery system with at-least-once guarantees'],
+       practiceLinks:['https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer']},
+      {id:'t24',name:'Reliability & monitoring',sub:'SLOs/SLAs, circuit breakers, retries, observability, chaos engineering',
+       learn:['Google SRE Book — chapters 1–6 (free online)','ByteByteGo: Availability and reliability patterns','Netflix Tech Blog: Chaos Engineering (free)'],
+       learnLinks:['https://sre.google/sre-book/table-of-contents/','https://bytebytego.com','https://netflixtechblog.com/tagged/chaos-engineering'],
+       practice:['Design a health-check and alerting system','Circuit breaker pattern — explain and when to use','Design a payment system with 99.99% uptime','Graceful degradation strategy for a search service'],
+       practiceLinks:['https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer','https://github.com/donnemartin/system-design-primer']},
+    ]
+  },
+  {
+    id:'p5',label:'Phase 5',title:'Behavioral',weeks:'2–3 wk',color:'ph-purple',pipColor:'#9b6af0',barColor:'#9b6af0',
+    tip:"You have 6 years of classroom stories plus real SWE experience — more raw STAR material than most candidates. Write the stories out on paper now, before interview pressure hits. The Googleyness round will be your most comfortable.",
+    resources:['Grokking Behavioral Interviews (DesignGurus)','IGotAnOffer — YouTube (free, best channel)','Amazon Leadership Principles — borrow the framework','Levels.fyi — read Google interview reports'],
+    resourceLinks:['https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.youtube.com/@IGotAnOffer','https://www.amazon.jobs/content/en/our-workplace/leadership-principles','https://www.levels.fyi'],
+    topics:[
+      {id:'t25',name:'STAR story bank',sub:'Write 8–10 full stories: leadership, failure, conflict, impact, growth',
+       learn:['IGotAnOffer: How to answer behavioral questions (YouTube)','Grokking Behavioral Interviews: STAR framework deep dive'],
+       learnLinks:['https://www.youtube.com/@IGotAnOffer','https://www.designgurus.io/course/grokking-the-behavioral-interview'],
+       practice:['Write: biggest failure + what you learned','Write: conflict with a colleague','Write: most impactful project (quantify the impact)','Write: I had to learn something fast','Write: I disagreed with my manager'],
+       practiceLinks:['https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.designgurus.io/course/grokking-the-behavioral-interview']},
+      {id:'t26',name:'Teaching as differentiator',sub:'Frame 6 yrs STEM education as: RLHF intuition, clarity, fast onboarding',
+       learn:['Read: Google Googleyness criteria (hiring blog)','Research: ML Edu and RLHF roles at Google DeepMind'],
+       learnLinks:['https://careers.google.com/how-we-hire/interview/','https://deepmind.google'],
+       practice:['Write a 2-min pitch connecting teaching → SWE/ML','Articulate how you\'d onboard a new engineer to a complex codebase','Practice: explain a complex system to a non-technical person (out loud)','Story: "I communicated a technical decision to a non-technical stakeholder"'],
+       practiceLinks:['https://careers.google.com/how-we-hire/','https://careers.google.com/how-we-hire/','https://careers.google.com/how-we-hire/','https://careers.google.com/how-we-hire/']},
+      {id:'t27',name:'Why this company — research',sub:'Mission alignment, recent AI/ML projects, specific teams to join',
+       learn:['Google AI Blog — read last 10 posts','Google Research — explore current areas','Levels.fyi: read Google interview reports (last 6 months)'],
+       learnLinks:['https://blog.google/technology/ai/','https://research.google/','https://www.levels.fyi'],
+       practice:['Write a specific 3-sentence answer to "Why Google?"','Find 2 specific Google projects/teams to name in your answer','Prepare 3 smart questions to ask your interviewer','Research your interviewer\'s public work if available'],
+       practiceLinks:['https://blog.google/technology/ai/','https://research.google/','https://careers.google.com','https://scholar.google.com']},
+      {id:'t28',name:'Ambiguity & ownership stories',sub:'Bias for action, unclear scope, taking initiative without being asked',
+       learn:['IGotAnOffer: Ownership and initiative stories (YouTube)','Amazon LP: Bias for Action — borrow this framework'],
+       learnLinks:['https://www.youtube.com/@IGotAnOffer','https://www.amazon.jobs/content/en/our-workplace/leadership-principles'],
+       practice:['Write: you acted without being asked / took initiative','Write: you pushed back on a decision and were right','Write: you navigated truly ambiguous requirements','Write: you took a risk that paid off (teaching counts here)'],
+       practiceLinks:['https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.designgurus.io/course/grokking-the-behavioral-interview','https://www.designgurus.io/course/grokking-the-behavioral-interview']},
+    ]
+  },
+  {
+    id:'p6',label:'Phase 6',title:'Mocks & polish',weeks:'4+ wk (ongoing)',color:'ph-teal',pipColor:'#2ab4a0',barColor:'#2ab4a0',
+    tip:"Solving problems alone ≠ passing interviews. Live communication under a timer with someone watching is a completely different skill. Start mocks 6–8 weeks before your target interviews. Record yourself. Watch it back.",
+    resources:['Interviewing.io — real FAANG-level interviewers','Pramp — free peer mocks (start here)','LeetCode Weekly Contest — every Sunday','NeetCode — mock interview walkthroughs'],
+    resourceLinks:['https://interviewing.io','https://www.pramp.com','https://leetcode.com/contest/','https://neetcode.io'],
+    topics:[
+      {id:'t29',name:'Timed solo sessions',sub:'45-min timer, no hints, full write-up after. Simulate real conditions.',
+       learn:['LeetCode contest format — read the rules','NeetCode: how to practice effectively'],
+       learnLinks:['https://leetcode.com/contest/','https://neetcode.io'],
+       practice:['1 timed 45-min session daily during Phase 6','LeetCode Weekly Contest every Sunday','Random problem generator — no cherry-picking','Track solve time per problem in Notes tab'],
+       practiceLinks:['https://leetcode.com/problemset/','https://leetcode.com/contest/','https://leetcode.com/problems/','https://leetcode.com']},
+      {id:'t30',name:'Peer & platform mocks',sub:'10+ sessions minimum. Pramp free → Interviewing.io for real FAANG feedback',
+       learn:['Interviewing.io: how it works','Pramp: tips for giving good feedback'],
+       learnLinks:['https://interviewing.io','https://www.pramp.com'],
+       practice:['Schedule your first Pramp mock this week','2 mocks/week for the last 4 weeks','After each mock: write 3 things to improve','Get feedback on communication, not just correctness'],
+       practiceLinks:['https://www.pramp.com','https://www.pramp.com','https://www.pramp.com','https://interviewing.io']},
+      {id:'t31',name:'Think-aloud practice',sub:'Narrate approach before touching keyboard. Communication is graded.',
+       learn:['IGotAnOffer: How to communicate during coding interviews','NeetCode: think-aloud walkthrough videos'],
+       learnLinks:['https://www.youtube.com/@IGotAnOffer','https://neetcode.io'],
+       practice:['Solve 5 problems completely out loud','Record a 20-min session and watch it back','Practice saying "let me think about edge cases" before coding','Explain time/space complexity after every solution'],
+       practiceLinks:['https://leetcode.com','https://leetcode.com','https://leetcode.com','https://leetcode.com']},
+      {id:'t32',name:'Weak-spot drills',sub:'Identify your bottom 2 topics each week. Drill them first.',
+       learn:['Anki — spaced repetition for patterns (free)','NeetCode: revisit any topic playlist'],
+       learnLinks:['https://apps.ankiweb.net','https://neetcode.io'],
+       practice:['After each mock: log which pattern felt weakest','Do 5+ extra problems on that pattern next day','Keep a problem graveyard — wrong answers to revisit','Do weakest topic FIRST each morning, not last'],
+       practiceLinks:['https://apps.ankiweb.net','https://neetcode.io','https://leetcode.com','https://leetcode.com']},
+    ]
+  }
+];
+
+// ── Local state (mirror of Firestore) ─────────────────────────
+let checked = {};
+let firestoreReady = false;
+
+// ── Firestore: load on start, listen for real-time changes ─────
+function initFirestore() {
+  setSyncStatus('loading', 'Connecting…');
+
+  // Real-time listener — updates UI instantly on any device
+  DOC.onSnapshot(snap => {
+    if (snap.exists) {
+      checked = snap.data().checked || {};
+    } else {
+      checked = {};
+    }
+    firestoreReady = true;
+    rebuildCheckboxes();
+    updateStats();
+    setSyncStatus('synced', 'Synced');
+  }, err => {
+    console.error('Firestore error:', err);
+    // Fall back to localStorage
+    try { checked = JSON.parse(localStorage.getItem('aki_faang_fallback') || '{}'); } catch(e) { checked = {}; }
+    firestoreReady = false;
+    rebuildCheckboxes();
+    updateStats();
+    setSyncStatus('offline', 'Offline — using local save');
+  });
+
+  // Load notes
+  NOTES_DOC.get().then(snap => {
+    if (snap.exists) {
+      document.getElementById('notes-area').value = snap.data().text || '';
+    }
+  }).catch(() => {
+    try { document.getElementById('notes-area').value = localStorage.getItem('aki_notes_fallback') || ''; } catch(e) {}
+  });
+}
+
+// ── Write to Firestore ─────────────────────────────────────────
+async function persistChecked() {
+  setSyncStatus('syncing', 'Saving…');
+  try {
+    await DOC.set({ checked }, { merge: true });
+    // Also mirror to localStorage as offline backup
+    localStorage.setItem('aki_faang_fallback', JSON.stringify(checked));
+    setSyncStatus('synced', 'Synced');
+  } catch(e) {
+    localStorage.setItem('aki_faang_fallback', JSON.stringify(checked));
+    setSyncStatus('offline', 'Saved locally (offline)');
+  }
+}
+
+async function saveNotes() {
+  const text = document.getElementById('notes-area').value;
+  const s = document.getElementById('save-status');
+  s.textContent = 'Saving…';
+  try {
+    await NOTES_DOC.set({ text });
+    localStorage.setItem('aki_notes_fallback', text);
+    s.textContent = 'Synced ✓';
+  } catch(e) {
+    localStorage.setItem('aki_notes_fallback', text);
+    s.textContent = 'Saved locally ✓';
+  }
+  setTimeout(() => s.textContent = '', 2500);
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+function totalTopics() { return PHASES.reduce((s,p) => s + p.topics.length, 0); }
+function doneCount() { return Object.values(checked).filter(Boolean).length; }
+function phasesStarted() { return PHASES.filter(p => p.topics.some(t => checked[t.id])).length; }
+
+function updateStats() {
+  const done = doneCount(), total = totalTopics();
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('st-done').textContent = done;
+  document.getElementById('st-pct').textContent = pct + '%';
+  document.getElementById('st-phases').textContent = phasesStarted();
+  document.getElementById('ov-pct').textContent = pct + '%';
+  document.getElementById('ov-done').textContent = done;
+  document.getElementById('ov-total').textContent = total;
+  document.getElementById('master-bar').style.width = pct + '%';
+  const rem = total - done;
+  const wks = Math.ceil(rem / 3.5);
+  document.getElementById('eta-line').textContent = done === 0
+    ? 'Start checking topics to track pace.'
+    : done === total ? 'All topics complete — time to apply!'
+    : `At your pace: ~${wks > 12 ? Math.ceil(wks/4) + ' months' : wks + ' weeks'} remaining.`;
+  document.getElementById('st-eta').textContent = done === 0 ? '~3–4 mo'
+    : done === total ? 'Done!'
+    : wks > 12 ? '~' + Math.ceil(wks/4) + ' mo' : '~' + wks + ' wk';
+
+  PHASES.forEach(p => {
+    const d = p.topics.filter(t => checked[t.id]).length;
+    const pp = Math.round(d / p.topics.length * 100);
+    const pctEl = document.getElementById('npct-' + p.id); if(pctEl) pctEl.textContent = pp + '%';
+    const barEl = document.getElementById('pbar-' + p.id); if(barEl) barEl.style.width = pp + '%';
+    const metaEl = document.getElementById('pmeta-' + p.id); if(metaEl) metaEl.textContent = d + '/' + p.topics.length + ' · ' + p.weeks;
+  });
+}
+
+// ── Toggle topic ───────────────────────────────────────────────
+function toggleTopic(tid) {
+  checked[tid] = !checked[tid];
+  const card = document.getElementById('card-' + tid);
+  if (card) {
+    card.classList.toggle('done', !!checked[tid]);
+    const chk = card.querySelector('.topic-check');
+    if (chk) chk.textContent = checked[tid] ? '✓' : '';
+  }
+  updateStats();
+  persistChecked();
+}
+
+// ── Rebuild checkboxes after Firestore load ────────────────────
+function rebuildCheckboxes() {
+  PHASES.forEach(p => {
+    p.topics.forEach(t => {
+      const card = document.getElementById('card-' + t.id);
+      if (!card) return;
+      card.classList.toggle('done', !!checked[t.id]);
+      const chk = card.querySelector('.topic-check');
+      if (chk) chk.textContent = checked[t.id] ? '✓' : '';
+    });
+  });
+}
+
+// ── UI helpers ─────────────────────────────────────────────────
+function toggleRes(tid, btn) {
+  const d = document.getElementById('res-' + tid); if (!d) return;
+  const open = d.classList.toggle('open');
+  btn.textContent = open ? '▲ hide resources' : '▼ show resources';
+}
+
+function togglePhase(pid) {
+  const body = document.getElementById('pbody-' + pid);
+  const chev = document.getElementById('pchev-' + pid);
+  const ph = document.getElementById('ph-' + pid);
+  if (!body) return;
+  const open = body.classList.toggle('open');
+  if (chev) chev.classList.toggle('open', open);
+  if (ph) ph.classList.toggle('active-phase', open);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById('nav-' + pid);
+  if (nav && open) nav.classList.add('active');
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+async function resetAll() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  checked = {};
+  rebuildCheckboxes();
+  updateStats();
+  await persistChecked();
+}
+
+// ── Build DOM ──────────────────────────────────────────────────
+function buildNav() {
+  const nav = document.getElementById('nav-links'); nav.innerHTML = '';
+  PHASES.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'nav-item'; d.id = 'nav-' + p.id;
+    d.onclick = () => { togglePhase(p.id); document.getElementById('ph-' + p.id)?.scrollIntoView({behavior:'smooth',block:'start'}); };
+    d.innerHTML = `<span class="nav-pip" style="border-color:${p.pipColor}"></span><span>${p.label}: ${p.title}</span><span class="nav-pct" id="npct-${p.id}">0%</span>`;
+    nav.appendChild(d);
+  });
+}
+
+function buildPhases() {
+  const c = document.getElementById('phases-container'); c.innerHTML = '';
+  PHASES.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'phase'; el.id = 'ph-' + p.id;
+    const topicsHTML = p.topics.map(t => {
+      const isDone = !!checked[t.id];
+      const learnItems = t.learn.map((l,i) => `<li><a href="${t.learnLinks[i]}" target="_blank" rel="noopener">${l}</a></li>`).join('');
+      const practiceItems = t.practice.map((pp,i) => `<li><a href="${t.practiceLinks[i]}" target="_blank" rel="noopener">${pp}</a></li>`).join('');
+      return `<div class="topic-card ${isDone?'done':''}" id="card-${t.id}">
+        <div class="topic-check" onclick="event.stopPropagation();toggleTopic('${t.id}')">${isDone?'✓':''}</div>
+        <div class="topic-body">
+          <div class="topic-name" onclick="toggleTopic('${t.id}')">${t.name}</div>
+          <div class="topic-sub">${t.sub}</div>
+          <button class="topic-expand-btn" onclick="event.stopPropagation();toggleRes('${t.id}',this)">▼ show resources</button>
+          <div class="topic-resources" id="res-${t.id}">
+            <div class="tr-section"><div class="tr-label">Learn from</div><ul class="tr-list">${learnItems}</ul></div>
+            <div class="tr-section"><div class="tr-label">Practice problems</div><ul class="tr-list">${practiceItems}</ul></div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    const phRes = p.resources.map((r,i) => `<a class="rpill" href="${p.resourceLinks[i]}" target="_blank" rel="noopener">${r}</a>`).join('');
+    el.innerHTML = `
+      <div class="phase-header" onclick="togglePhase('${p.id}')">
+        <span class="phase-badge ${p.color}">${p.label}</span>
+        <span class="phase-title">${p.title}</span>
+        <span class="phase-meta" id="pmeta-${p.id}">0/${p.topics.length} · ${p.weeks}</span>
+        <span class="phase-chevron" id="pchev-${p.id}">▼</span>
+      </div>
+      <div class="phase-progress-bar"><div class="phase-progress-fill" id="pbar-${p.id}" style="width:0%;background:${p.barColor}"></div></div>
+      <div class="phase-body" id="pbody-${p.id}">
+        <p class="phase-tip">${p.tip}</p>
+        <div class="topic-grid">${topicsHTML}</div>
+        <div class="phase-resources"><div class="pr-label">Phase resources</div><div class="resource-pills">${phRes}</div></div>
+      </div>`;
+    c.appendChild(el);
+  });
+}
+
+// ── Boot ───────────────────────────────────────────────────────
+buildNav();
+buildPhases();
+updateStats();
+togglePhase('p1');
+document.getElementById('nav-p1').classList.add('active');
+initFirestore();
+</script>
+</body>
+</html>
